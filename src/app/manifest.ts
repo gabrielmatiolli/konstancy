@@ -7,7 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Konstancy",
     description: "Check-ins diários de atividade física em família.",
     lang: "pt-BR",
-    start_url: "/",
+    // Sem sessão, "/" é a landing; o app instalado precisa cair no login (ver proxy.ts).
+    start_url: "/?app=1",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

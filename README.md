@@ -40,11 +40,45 @@ não: o celular é guardado em E.164 (`+5511…`) para um provedor entrar depois
 comentam no seu check-in (ou numa conversa em que você comentou) · sai um desafio novo ·
 um desafio termina (cron) · lembrete de fim de tarde para quem não treinou (cron).
 
+## Assinaturas
+
+Quem cria uma família paga; os outros entram de graça pelo convite, até o limite do plano.
+Catálogo em `src/lib/planos.ts`, usado pela landing, pelas telas e pelo script da Stripe:
+
+| Plano | Preço/mês | Pessoas | Desafios simultâneos |
+| --- | --- | --- | --- |
+| Dupla | R$ 16,90 | 2 | 1 |
+| Família | R$ 24,90 | 6 | 3 |
+| Família Grande | R$ 39,90 | 12 | sem limite |
+
+**Famílias fundadoras:** família sem linha em `Assinatura` foi criada antes da cobrança e
+segue grátis e sem limites. A migration `1_assinaturas` só cria tabela nova, sem alterar
+nenhuma linha existente.
+
+**Fluxo:** `/comecar` → Checkout da Stripe (7 dias grátis na primeira assinatura de cada
+e-mail) → `sincronizarAssinatura` cria a família a partir do metadata. O webhook e a tela
+de retorno passam pela mesma função, que aceita repetição e eventos fora de ordem.
+
+**Regras:** `adicionarMembro` é o único caminho de entrada numa família e confere as vagas
+com a linha travada. Com status `past_due` o app segue liberado enquanto a Stripe tenta
+cobrar de novo; com `canceled` ou `unpaid`, `exigirFamilia` manda para `/assinatura/pendente`
+e os dados ficam guardados. Quem paga não sai nem é removido da família com a assinatura
+valendo. A troca de plano passa pelo app, que confere as vagas; o portal da Stripe cuida de
+cartão, faturas e cancelamento.
+
+**Mudar um preço:** altere `src/lib/planos.ts` e rode `npm run stripe:configurar`. Só as
+assinaturas novas pegam o valor novo.
+
+**Landing:** `/` mostra `src/app/site` para quem não tem sessão (`src/proxy.ts`), mantendo o
+endereço e as UTMs. O app instalado abre em `/?app=1` e vai direto para o login. As fotos
+ficam em `src/app/site/fotos` (WebP, licença Pexels: uso comercial livre, sem insinuar que
+as pessoas das fotos recomendam o produto).
+
 ## Estrutura
 
 ```
 prisma/
-  schema.prisma         Usuario, Familia, Membro, Checkin, Comentario, Curtida,
+  schema.prisma         Usuario, Familia, Membro, Assinatura, Checkin, Comentario, Curtida,
                         Desafio, Participante, InscricaoPush
   migrations/           SQL versionado — aplicar com npm run db:deploy
   seed.ts               família de teste (só banco local)
@@ -66,6 +100,8 @@ src/
   lib/
     auth.ts             sessão em cookie JWT (jose) + bcrypt
     familia.ts          família ativa, convites
+    planos.ts           catálogo dos planos
+    assinatura.ts       sincronização com a Stripe e limite de membros
     datas.ts            "dia civil" em America/Sao_Paulo
     fotos.ts            sharp → WebP em três tamanhos
     armazenamento.ts    R2/S3 em produção, pasta local em dev
@@ -158,6 +194,22 @@ Vercel é para uso pessoal/não comercial — ao cobrar pelo app, é preciso o P
    produção, nunca em deploys de prévia) — ver `scripts/migrar-producao.mjs`.
 7. Os crons do `vercel.json` (lembrete às 19h e encerramento à 0h10, horário de Brasília)
    passam a rodar sozinhos; no Hobby, uma vez por dia, em algum minuto da hora marcada.
+
+### Ligar a cobrança
+
+Enquanto a Stripe não estiver configurada, quem tenta criar uma família nova vê um erro
+amigável; o resto do app funciona normalmente. Faça primeiro em modo de teste:
+
+1. Na Stripe, ative a conta e deixe só **cartão** nas formas de pagamento das assinaturas.
+2. Ponha a `STRIPE_SECRET_KEY` no `.env.local` e rode `npm run stripe:configurar`. Ele cria
+   os preços e o portal, e imprime o `STRIPE_PORTAL_CONFIG`.
+3. Developers → Webhooks: endpoint `https://SEU-DOMINIO/api/stripe/webhook`, com
+   `customer.subscription.created`, `.updated` e `.deleted`, na versão de API mais recente.
+   Copie o segredo para `STRIPE_WEBHOOK_SECRET`.
+4. Na Vercel, cadastre `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PORTAL_CONFIG`,
+   `NEXT_PUBLIC_SITE_URL` e `NEXT_PUBLIC_EMAIL_CONTATO`.
+5. Repita os passos 2 a 4 com a chave de produção antes das campanhas. Cobrar exige o plano
+   Pro da Vercel.
 
 ## Próximos passos
 

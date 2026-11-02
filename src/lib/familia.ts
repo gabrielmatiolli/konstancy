@@ -4,26 +4,32 @@ import { redirect } from "next/navigation";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuario, type UsuarioLogado } from "@/lib/auth";
-import type { PapelNaFamilia } from "@/generated/prisma/client";
+import { usoLiberado } from "@/lib/planos";
+import type { Assinatura, PapelNaFamilia } from "@/generated/prisma/client";
 
 export interface Contexto {
   usuario: UsuarioLogado;
   familia: { id: string; nome: string; codigoConvite: string; borrarAtePostar: boolean };
   papel: PapelNaFamilia;
+  /** null = família fundadora, anterior à cobrança: grátis e sem limites. */
+  assinatura: Assinatura | null;
 }
 
 /**
  * Usuário logado + família ativa, validando que ele ainda é membro dela. Sem
- * família (recém-cadastrado ou removido), manda para /comecar.
+ * família (recém-cadastrado ou removido), manda para /comecar. Não olha a
+ * assinatura: serve às telas que resolvem uma assinatura suspensa.
  */
-export const exigirFamilia = cache(async (): Promise<Contexto> => {
+export const familiaAtual = cache(async (): Promise<Contexto> => {
   const usuario = await exigirUsuario();
 
   // A família ativa pode ter deixado de existir ou a pessoa pode ter saído;
   // nesse caso cai na primeira família de que ainda é membro.
   const membros = await prisma.membro.findMany({
     where: { usuarioId: usuario.id },
-    include: { familia: { select: { id: true, nome: true, codigoConvite: true, borrarAtePostar: true } } },
+    include: {
+      familia: { select: { id: true, nome: true, codigoConvite: true, borrarAtePostar: true, assinatura: true } },
+    },
     orderBy: { entrouEm: "asc" },
   });
   if (membros.length === 0) redirect("/comecar");
@@ -33,7 +39,15 @@ export const exigirFamilia = cache(async (): Promise<Contexto> => {
     await prisma.usuario.update({ where: { id: usuario.id }, data: { familiaAtivaId: membro.familiaId } });
   }
 
-  return { usuario, familia: membro.familia, papel: membro.papel };
+  const { assinatura, ...familia } = membro.familia;
+  return { usuario, familia, papel: membro.papel, assinatura };
+});
+
+/** `familiaAtual` para o uso normal do app: assinatura suspensa vai para a tela de reativar. */
+export const exigirFamilia = cache(async (): Promise<Contexto> => {
+  const ctx = await familiaAtual();
+  if (ctx.assinatura && !usoLiberado(ctx.assinatura.status)) redirect("/assinatura/pendente");
+  return ctx;
 });
 
 /** Garante que o usuário é membro da família — use antes de expor dados dela. */

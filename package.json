@@ -13,6 +13,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "vapid": "web-push generate-vapid-keys",
+    "stripe:configurar": "tsx scripts/stripe-configurar.ts",
     "vercel-build": "node scripts/migrar-producao.mjs && next build --webpack",
     "db:local": "prisma dev --name konstancy --detach"
   },
@@ -30,6 +31,7 @@
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
+    "stripe": "^23.1.0",
     "web-push": "^3.6.7",
     "zod": "^4.6.7"
   },

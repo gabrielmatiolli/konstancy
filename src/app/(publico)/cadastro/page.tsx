@@ -4,13 +4,15 @@ import { cadastrar } from "@/acoes/auth";
 import { usuarioLogado } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizarCodigo } from "@/lib/familia";
+import { planoPorId } from "@/lib/planos";
 import { Formulario } from "@/componentes/Formulario";
 
 export const metadata = { title: "Criar conta" };
 
 export default async function PaginaCadastro({ searchParams }: PageProps<"/cadastro">) {
-  if (await usuarioLogado()) redirect("/");
-  const { codigo: bruto } = await searchParams;
+  const { codigo: bruto, plano: planoBruto } = await searchParams;
+  const plano = planoPorId(planoBruto);
+  if (await usuarioLogado()) redirect(plano ? `/comecar?plano=${plano.id}` : "/");
   const codigo = typeof bruto === "string" ? normalizarCodigo(bruto) : "";
   const familia = codigo
     ? await prisma.familia.findUnique({ where: { codigoConvite: codigo }, select: { nome: true } })
@@ -25,6 +27,7 @@ export default async function PaginaCadastro({ searchParams }: PageProps<"/cadas
       )}
       <Formulario acao={cadastrar} textoBotao="Criar conta" textoEnviando="Criando…">
         <input type="hidden" name="codigo" value={familia ? codigo : ""} />
+        <input type="hidden" name="plano" value={plano?.id ?? ""} />
         <div>
           <label className="rotulo" htmlFor="nome">
             Seu nome

@@ -4,9 +4,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
+import { COOKIE_DE_SESSAO } from "@/lib/cookieDeSessao";
 import { prisma } from "@/lib/prisma";
 
-export const COOKIE_DE_SESSAO = "konstancy_sessao";
 /** Família usa o app no celular todo dia — sessão longa, renovada a cada login. */
 const VALIDADE_DIAS = 90;
 

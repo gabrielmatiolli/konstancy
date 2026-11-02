@@ -5,24 +5,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuario } from "@/lib/auth";
-import { codigoConviteLivre, exigirFamilia, normalizarCodigo } from "@/lib/familia";
+import { adicionarMembro } from "@/lib/assinatura";
+import { codigoConviteLivre, exigirFamilia, familiaAtual, normalizarCodigo } from "@/lib/familia";
+import { usoLiberado } from "@/lib/planos";
 import type { EstadoDoForm } from "@/acoes/estado";
-
-export async function criarFamilia(_: EstadoDoForm, form: FormData): Promise<EstadoDoForm> {
-  const usuario = await exigirUsuario();
-  const nome = z.string().trim().min(2).max(80).safeParse(form.get("nome"));
-  if (!nome.success) return { erro: "Dê um nome para a família (2 a 80 caracteres)." };
-
-  const familia = await prisma.familia.create({
-    data: {
-      nome: nome.data,
-      codigoConvite: await codigoConviteLivre(),
-      membros: { create: { usuarioId: usuario.id, papel: "ADMIN" } },
-    },
-  });
-  await prisma.usuario.update({ where: { id: usuario.id }, data: { familiaAtivaId: familia.id } });
-  redirect("/familia");
-}
 
 export async function entrarNaFamilia(_: EstadoDoForm, form: FormData): Promise<EstadoDoForm> {
   const usuario = await exigirUsuario();
@@ -32,11 +18,8 @@ export async function entrarNaFamilia(_: EstadoDoForm, form: FormData): Promise<
   const familia = await prisma.familia.findUnique({ where: { codigoConvite: codigo }, select: { id: true } });
   if (!familia) return { erro: "Código de convite não encontrado." };
 
-  await prisma.membro.upsert({
-    where: { usuarioId_familiaId: { usuarioId: usuario.id, familiaId: familia.id } },
-    create: { usuarioId: usuario.id, familiaId: familia.id },
-    update: {},
-  });
+  const erro = await adicionarMembro(usuario.id, familia.id);
+  if (erro) return { erro };
   await prisma.usuario.update({ where: { id: usuario.id }, data: { familiaAtivaId: familia.id } });
   redirect("/");
 }
@@ -77,14 +60,22 @@ export async function gerarNovoConvite() {
 }
 
 export async function removerMembro(usuarioId: string) {
-  const { familia, usuario } = await exigirAdmin();
+  const { familia, usuario, assinatura } = await exigirAdmin();
   if (usuarioId === usuario.id) return;
+  // Quem paga não sai da família enquanto a cobrança no cartão dele estiver valendo.
+  if (assinatura?.responsavelId === usuarioId && usoLiberado(assinatura.status)) {
+    throw new Error("Não dá para remover quem paga a assinatura.");
+  }
   await prisma.membro.delete({ where: { usuarioId_familiaId: { usuarioId, familiaId: familia.id } } });
   revalidatePath("/familia");
 }
 
 export async function sairDaFamilia() {
-  const { familia, usuario } = await exigirFamilia();
+  const { familia, usuario, assinatura } = await familiaAtual();
+
+  if (assinatura?.responsavelId === usuario.id && usoLiberado(assinatura.status)) {
+    throw new Error("Cancele a assinatura antes de sair: ela está no seu cartão.");
+  }
 
   // Último admin não pode sair deixando a família sem dono.
   const admins = await prisma.membro.count({ where: { familiaId: familia.id, papel: "ADMIN" } });
