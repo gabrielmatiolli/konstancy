@@ -31,14 +31,16 @@ export default async function PaginaConcluida({ searchParams }: PageProps<"/assi
   if (liberada) redirect("/familia");
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col items-center justify-center gap-3 px-5 text-center">
-      <Loader2 className="size-8 animate-spin text-marca-forte" />
-      <h1 className="text-xl font-light">Confirmando seu pagamento</h1>
-      <p className="text-[15px] text-suave">Costuma levar poucos segundos. Se já pagou, sua família aparece em seguida.</p>
-      <Link href={`/assinatura/concluida?sessao=${id}`} className="btn-suave mt-2 w-full">
+    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col items-center justify-center px-5 text-center">
+      <Loader2 className="size-9 animate-spin text-marca-forte" aria-hidden />
+      <h1 className="titulo-pagina mt-6">Confirmando seu pagamento</h1>
+      <p className="mt-2 text-pretty text-suave">
+        Costuma levar poucos segundos. Se já pagou, sua família aparece em seguida.
+      </p>
+      <Link href={`/assinatura/concluida?sessao=${id}`} className="btn-primario mt-8 w-full max-w-xs">
         Verificar de novo
       </Link>
-      <Link href="/" className="min-h-11 text-[15px] font-medium text-suave">
+      <Link href="/" className="link mt-3 inline-flex min-h-11 items-center">
         Ir para o início
       </Link>
     </main>

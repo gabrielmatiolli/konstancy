@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MailCheck } from "lucide-react";
 import { exigirUsuario } from "@/lib/auth";
 import { codigoPendente, mascararEmail } from "@/lib/codigos";
 import { confirmarEmail, enviarConfirmacao } from "@/acoes/verificacao";
 import { BotaoReenviar } from "@/componentes/BotaoReenviar";
 import { CampoCodigo } from "@/componentes/CampoCodigo";
 import { Formulario } from "@/componentes/Formulario";
+import { Topo } from "@/componentes/Topo";
 
 export const metadata = { title: "Confirmar e-mail" };
 
@@ -24,34 +24,37 @@ export default async function PaginaConfirmarEmail({ searchParams }: PageProps<"
   const pendente = await codigoPendente(usuario.id, "CONFIRMAR_EMAIL", usuario.email);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col items-center text-center">
-        <span className="mb-3 grid size-14 place-items-center rounded-xl bg-marca-suave text-marca-forte">
-          <MailCheck className="size-7" />
-        </span>
-        <h1 className="text-xl font-light">Confirme seu e-mail</h1>
-        <p className="mt-1 text-[15px] text-suave">
-          {pendente ? "Enviamos um código de 6 números para" : "Vamos enviar um código de 6 números para"}{" "}
-          <strong className="text-texto">{mascararEmail(usuario.email)}</strong>.
-        </p>
-      </div>
+    <>
+      <Topo
+        titulo="Confirme seu e-mail"
+        subtitulo={
+          <>
+            {pendente ? "Enviamos um código de 6 números para" : "Vamos enviar um código de 6 números para"}{" "}
+            <strong className="font-semibold break-words text-texto">{mascararEmail(usuario.email)}</strong>.
+          </>
+        }
+      />
 
       {pendente ? (
         <>
-          <Formulario acao={confirmarEmail} textoBotao="Confirmar" textoEnviando="Conferindo…">
+          <Formulario acao={confirmarEmail} textoBotao="Confirmar" textoEnviando="Conferindo…" limparNoErro className="space-y-6">
             <input type="hidden" name="depois" value={depois} />
             <CampoCodigo />
           </Formulario>
-          <p className="text-center text-sm text-suave">Não chegou? Olhe também no spam.</p>
-          <BotaoReenviar acao={enviarConfirmacao} esperaInicial={pendente.esperaReenvio} />
+          <div className="mt-6 text-center">
+            <p className="text-suave">Não chegou? Olhe também no spam.</p>
+            <BotaoReenviar acao={enviarConfirmacao} esperaInicial={pendente.esperaReenvio} />
+          </div>
         </>
       ) : (
         <BotaoReenviar acao={enviarConfirmacao} texto="Enviar código" destaque />
       )}
 
-      <Link href={depois} className="block min-h-11 text-center text-[15px] font-medium text-suave">
-        Fazer depois
-      </Link>
-    </div>
+      <p className="mt-4 border-t border-borda pt-4 text-center">
+        <Link href={depois} className="link inline-flex min-h-11 items-center">
+          Fazer depois
+        </Link>
+      </p>
+    </>
   );
 }

@@ -101,14 +101,19 @@ export function inicioDaSemana(dia: string): string {
 }
 
 const formatoDiaLongo = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
-const formatoMes = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+const formatoDiaEMes = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
 
-/** "SEXTA · 23 OUT" — rótulo do topo do início. */
+/** "terça, 29 de dezembro": data do topo do início. */
 export function rotuloDataCurta(dia: string): string {
   const d = paraDate(dia);
-  const semana = formatoDiaLongo.format(d).split("-")[0];
-  const mes = formatoMes.format(d).replace(".", "");
-  return `${semana} · ${d.getUTCDate()} ${mes}`.toUpperCase();
+  return `${formatoDiaLongo.format(d).split("-")[0]}, ${formatoDiaEMes.format(d)}`;
+}
+
+const formatoMes = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+
+/** "dez" */
+export function rotuloMes(dia: string): string {
+  return formatoMes.format(paraDate(dia)).replace(".", "");
 }
 
 /** "S" — inicial do dia da semana, para o cabeçalho da grade. */

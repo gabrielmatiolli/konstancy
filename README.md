@@ -16,7 +16,7 @@ Deploy na Vercel.
 | Check-in | `/checkin/novo` | Câmera do celular, atividade, duração e descrição. A foto é comprimida no aparelho |
 | Check-in | `/checkin/[id]` | Foto grande, curtidas e comentários |
 | Painel | `/painel` | Grade pessoa × dia (7/14/30 dias) com as miniaturas; linha de "treinaram x/y" |
-| Desafios | `/desafios`, `/desafios/novo`, `/desafios/[id]` | Período, prêmio, placar, sequência 🔥 e vencedor |
+| Desafios | `/desafios`, `/desafios/novo`, `/desafios/[id]` | Período, prêmio, placar com a fita de dias seguidos e vencedor |
 | Perfil | `/perfil` | Estatísticas, ligar/desligar notificações neste aparelho |
 | Família | `/familia` | Convite (código + link para WhatsApp), membros, admins, modo BeReal |
 | Onboarding | `/cadastro`, `/entrar`, `/comecar`, `/convite/[codigo]` | Conta, criar família ou entrar por convite |
@@ -84,7 +84,7 @@ prisma/
   seed.ts               família de teste (só banco local)
 public/
   sw.js                 service worker: recebe o push e abre a tela certa
-  icones/               ícones provisórios (scripts/gerar-icones.mjs)
+  icones/               ícones do app (scripts/gerar-icones.mjs)
 src/
   acoes/                Server Actions: auth, familia, checkins (+curtidas/comentários),
                         desafios, push
@@ -96,7 +96,7 @@ src/
     api/fotos/[id]/     serve as fotos só para membros (e borra quando precisa)
     api/cron/[tarefa]/  lembrete diário e encerramento de desafios (cron da Vercel)
     manifest.ts         manifesto do PWA
-  componentes/          UI (provisória — o design vem depois)
+  componentes/          componentes da interface (guia em docs/design-system.md)
   lib/
     auth.ts             sessão em cookie JWT (jose) + bcrypt
     familia.ts          família ativa, convites
@@ -112,25 +112,34 @@ src/
 
 ## Design e desempenho
 
+A linguagem visual se chama "Foto primeiro" e parte do Airbnb: fundo branco, foto grande,
+cantos generosos, ação em pílula e o verde usado com economia. Cores, letra, componentes e
+regras de uso estão em [`docs/design-system.md`](docs/design-system.md).
+
 Pensado primeiro para Android de entrada (tela de 360px, 2 GB de RAM, 4G fraco), com a
 mesma cara em Android, iPhone e desktop:
 
 - **Mesmo visual em todo sistema:** fonte Figtree servida pelo próprio app, ícones SVG
-  (`lucide-react`) em vez de emoji, e controles próprios (interruptor, chips, folha de
-  confirmação) em vez dos nativos. Tokens de cor em `src/app/globals.css`, com modo escuro.
+  (`lucide-react` e pictogramas próprios das atividades) em vez de emoji, e controles
+  próprios (interruptor, chips, folha de confirmação) em vez dos nativos. Claro e escuro
+  seguem o aparelho; a landing é sempre clara.
 - **Fotos em três tamanhos:** 1440px só na tela do check-in, 720px no feed (~76 KB numa
   foto real, contra ~365 KB da grande) e 240px no painel (~12 KB). Check-ins antigos ganham
   a versão média na primeira visita.
 - **Compressão no aparelho com pouca memória:** a foto da câmera é decodificada já reduzida
   (`createImageBitmap` com `resizeWidth`) e sobe com ~1600px, respeitando a rotação do EXIF.
-- **Rolagem leve:** sem `backdrop-filter` nem sombras grandes; cards fora da tela não são
-  desenhados (`content-visibility`) e as fotos só baixam quando chegam perto da tela.
+- **Rolagem leve:** sem `backdrop-filter` e com sombra só em poucos elementos; os dias
+  longe da tela não são desenhados (`content-visibility`) e as fotos só baixam quando
+  chegam perto dela.
+- **A foto liga as telas:** tocada no feed ou no painel, ela cresce até virar a foto do
+  check-in (`ViewTransition` do React). Navegador sem suporte só troca de tela.
 - **Resposta imediata:** esqueleto de carregamento a cada toque (`loading.tsx`), curtida
-  otimista e botões com estado de envio.
+  otimista e botões com estado de envio. Se o servidor recusar um formulário, o que foi
+  digitado continua lá (`src/lib/semLimpar.ts`).
 - **Instalação:** no Android, botão "Instalar app" (evento `beforeinstallprompt`); no
   iPhone, passo a passo. Ver `src/componentes/InstalarApp.tsx`.
 
-Peso do feed em produção: ~149 KB de JS, ~20 KB de fonte e ~8 KB de CSS (comprimidos),
+Peso do feed em produção: ~153 KB de JS, ~20 KB de fonte e ~16 KB de CSS (comprimidos),
 mais as fotos visíveis.
 
 ## Rodar local
@@ -213,6 +222,5 @@ amigável; o resto do app funciona normalmente. Faça primeiro em modo de teste:
 
 ## Próximos passos
 
-- Design (Figma) e ícones definitivos.
 - Foto de perfil, reações com emoji, "dupla câmera" (frente + traseira) como no BeReal.
 - Recuperação de senha por e-mail.

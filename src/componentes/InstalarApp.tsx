@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Share, Smartphone, X } from "lucide-react";
+import Image from "next/image";
+import { Download, Share, X } from "lucide-react";
 
 type Modo = "oculto" | "android" | "ios";
 
@@ -65,30 +66,31 @@ export function InstalarApp({ dispensavel = false }: { dispensavel?: boolean }) 
   }
 
   return (
-    <section className="cartao surgir relative flex gap-4 p-4">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-marca-suave text-marca-forte">
-        <Smartphone className="size-6" />
+    <section className="cartao surgir relative flex gap-4 p-5">
+      <span className="shrink-0 overflow-hidden rounded-[14px] shadow-1">
+        {/* O ícone que vai aparecer na tela de início. */}
+        <Image src="/icones/icone-192.png" alt="" width={56} height={56} unoptimized />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="pr-8 font-normal">Instale o Konstancy</p>
+        <h2 className={`font-semibold ${dispensavel ? "pr-8" : ""}`}>Instale o Konstancy</h2>
         {modo === "android" ? (
           <>
-            <p className="mt-0.5 text-sm text-suave">Abre mais rápido, em tela cheia, e recebe os avisos da família.</p>
-            <button type="button" className="btn-primario mt-3 min-h-11 w-full" onClick={instalar}>
-              <Download className="size-5" /> Instalar app
+            <p className="mt-0.5 text-[15px] text-suave">Abre mais rápido, em tela cheia, e recebe os avisos da família.</p>
+            <button type="button" className="btn-suave mt-4 w-full" onClick={instalar}>
+              <Download className="size-5" aria-hidden /> Instalar app
             </button>
           </>
         ) : (
-          <p className="mt-0.5 text-sm text-suave">
+          <p className="mt-0.5 text-[15px] text-suave">
             Toque em <Share className="inline size-4 align-[-2px]" aria-label="Compartilhar" /> e depois em{" "}
-            <strong className="text-texto">Adicionar à Tela de Início</strong>. No iPhone, os avisos só funcionam com o
-            app instalado.
+            <strong className="font-semibold text-texto">Adicionar à Tela de Início</strong>. No iPhone, os avisos só
+            funcionam com o app instalado.
           </p>
         )}
       </div>
       {dispensavel && (
-        <button type="button" aria-label="Agora não" className="btn-icone absolute top-1 right-1 size-10" onClick={dispensar}>
-          <X className="size-5 text-suave" />
+        <button type="button" aria-label="Agora não" className="btn-icone absolute top-1.5 right-1.5" onClick={dispensar}>
+          <X className="size-5" aria-hidden />
         </button>
       )}
     </section>

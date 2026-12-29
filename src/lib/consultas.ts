@@ -50,3 +50,26 @@ export function deveBorrar(
     borrarAtePostar && !visitante.postouHoje && checkin.usuarioId !== visitante.id && deDate(checkin.dia) === hoje()
   );
 }
+
+/**
+ * Fotos que ilustram um desafio: as mais recentes de quem participa, dentro do
+ * período. As de hoje ficam de fora enquanto a Surpresa do dia valer para quem vê.
+ */
+export async function fotosDoDesafio(
+  desafio: { id: string; familiaId: string; dataInicio: Date; dataFim: Date },
+  visitante: { id: string; postouHoje: boolean },
+  borrarAtePostar: boolean,
+  quantas: number,
+) {
+  const checkins = await prisma.checkin.findMany({
+    where: {
+      familiaId: desafio.familiaId,
+      dia: { gte: desafio.dataInicio, lte: desafio.dataFim },
+      usuario: { participacoes: { some: { desafioId: desafio.id } } },
+    },
+    select: { id: true, dia: true, usuarioId: true, usuario: { select: { nome: true } } },
+    orderBy: { criadoEm: "desc" },
+    take: quantas + 12, // folga para as de hoje que podem sair
+  });
+  return checkins.filter((c) => !deveBorrar(c, visitante, borrarAtePostar)).slice(0, quantas);
+}

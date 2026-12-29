@@ -43,13 +43,21 @@ export function BotaoReenviar({
         className={
           destaque
             ? "btn-primario w-full"
-            : "min-h-11 px-4 text-[15px] font-medium text-marca-forte disabled:text-suave"
+            : "link min-h-11 px-4 tabular-nums disabled:font-medium disabled:text-suave disabled:no-underline"
         }
       >
         {pendente ? "Enviando…" : restam > 0 ? `${texto} em ${restam} s` : texto}
       </button>
-      {estado.ok && <p className="text-sm font-medium text-marca-forte">Código enviado!</p>}
-      {estado.erro && <p className="erro">{estado.erro}</p>}
+      {estado.ok && (
+        <p className="font-semibold text-marca-forte" role="status">
+          Código enviado!
+        </p>
+      )}
+      {estado.erro && (
+        <p className="erro" role="alert">
+          {estado.erro}
+        </p>
+      )}
     </form>
   );
 }

@@ -57,16 +57,16 @@ export function emailDeCodigo({ nome, codigo, motivo }: { nome: string; codigo: 
   const primeiroNome = nome.split(" ")[0];
   const texto = `Oi, ${primeiroNome}!\n\nSeu código do Konstancy é: ${codigo}\n\n${motivo} Ele vale por 15 minutos.\n\nSe não foi você, é só ignorar este e-mail.`;
   const html = `<!doctype html>
-<html lang="pt-BR"><body style="margin:0;background:#f5f6f4;font-family:Arial,Helvetica,sans-serif;color:#14181a">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+<html lang="pt-BR"><body style="margin:0;background:#ffffff;font-family:Figtree,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1b201d">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:20px;padding:32px 28px">
-        <tr><td style="font-size:20px;font-weight:bold;color:#157a3f;padding-bottom:20px">Konstancy</td></tr>
-        <tr><td style="font-size:16px;line-height:1.5">Oi, ${escapar(primeiroNome)}! Seu código é:</td></tr>
-        <tr><td style="padding:20px 0">
-          <div style="font-size:36px;font-weight:bold;letter-spacing:10px;text-align:center;background:#eef0ec;border-radius:14px;padding:18px 0">${codigo}</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px">
+        <tr><td style="font-size:24px;font-weight:bold;letter-spacing:-0.8px;color:#08874b;padding-bottom:32px">konstancy</td></tr>
+        <tr><td style="font-size:26px;line-height:1.2;font-weight:bold;letter-spacing:-0.6px">Oi, ${escapar(primeiroNome)}! Seu código é:</td></tr>
+        <tr><td style="padding:24px 0">
+          <div style="font-size:38px;font-weight:bold;letter-spacing:10px;text-indent:10px;text-align:center;background:#f4f6f5;border-radius:20px;padding:24px 0">${codigo}</div>
         </td></tr>
-        <tr><td style="font-size:15px;line-height:1.5;color:#61686e">${escapar(motivo)} Ele vale por 15 minutos.<br><br>Se não foi você, é só ignorar este e-mail.</td></tr>
+        <tr><td style="font-size:16px;line-height:1.5;color:#626966">${escapar(motivo)} Ele vale por 15 minutos.<br><br>Se não foi você, é só ignorar este e-mail.</td></tr>
       </table>
     </td></tr>
   </table>

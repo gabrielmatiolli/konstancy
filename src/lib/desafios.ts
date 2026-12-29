@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { selecaoPessoa } from "@/lib/pessoa";
 import { deDate, diasEntre, diferencaEmDias, hoje, paraDate, somarDias } from "@/lib/datas";
+import { planoPorId } from "@/lib/planos";
 
 export type StatusDoDesafio = "agendado" | "ativo" | "encerrado";
 
@@ -9,6 +10,16 @@ export function statusDoDesafio(desafio: { dataInicio: Date; dataFim: Date }, di
   if (dia < deDate(desafio.dataInicio)) return "agendado";
   if (dia > deDate(desafio.dataFim)) return "encerrado";
   return "ativo";
+}
+
+/** Aviso quando a família já usa todos os desafios simultâneos do plano; null se cabe mais um. */
+export async function limiteDeDesafios(familiaId: string, idDoPlano?: string) {
+  const plano = planoPorId(idDoPlano);
+  if (!plano?.desafios) return null;
+  const ativos = await prisma.desafio.count({ where: { familiaId, dataFim: { gte: paraDate(hoje()) } } });
+  if (ativos < plano.desafios) return null;
+  const limite = plano.desafios === 1 ? "1 desafio" : `${plano.desafios} desafios`;
+  return `O plano ${plano.nome} tem até ${limite} ao mesmo tempo. Espere um terminar ou mude de plano.`;
 }
 
 export interface LinhaDoPlacar {

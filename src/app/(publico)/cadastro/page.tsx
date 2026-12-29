@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Ticket } from "lucide-react";
 import { cadastrar } from "@/acoes/auth";
 import { usuarioLogado } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizarCodigo } from "@/lib/familia";
 import { planoPorId } from "@/lib/planos";
+import { Campo } from "@/componentes/Campo";
+import { CampoSenha } from "@/componentes/CampoSenha";
 import { Formulario } from "@/componentes/Formulario";
+import { Topo } from "@/componentes/Topo";
 
 export const metadata = { title: "Criar conta" };
 
@@ -20,59 +24,45 @@ export default async function PaginaCadastro({ searchParams }: PageProps<"/cadas
 
   return (
     <>
+      <Topo titulo="Crie sua conta" />
       {familia && (
-        <p className="mb-6 rounded-xl bg-marca-suave p-4 text-center text-[15px] text-marca-forte">
-          Você foi convidado para <strong>{familia.nome}</strong>. Crie sua conta para entrar.
+        <p className="mb-6 flex items-center gap-3.5 rounded-2xl bg-marca-suave p-4 text-marca-forte">
+          <Ticket className="size-6 shrink-0" aria-hidden />
+          <span className="min-w-0 wrap-anywhere">
+            Você foi convidado para <strong>{familia.nome}</strong>. Crie sua conta para entrar.
+          </span>
         </p>
       )}
-      <Formulario acao={cadastrar} textoBotao="Criar conta" textoEnviando="Criando…">
+      <Formulario acao={cadastrar} textoBotao="Criar conta" textoEnviando="Criando…" className="space-y-6">
         <input type="hidden" name="codigo" value={familia ? codigo : ""} />
         <input type="hidden" name="plano" value={plano?.id ?? ""} />
         <div>
-          <label className="rotulo" htmlFor="nome">
-            Seu nome
-          </label>
-          <input id="nome" name="nome" autoComplete="given-name" required maxLength={80} className="campo" />
+          <div className="grupo-de-campos">
+            <Campo rotulo="Seu nome" name="nome" autoComplete="given-name" required maxLength={80} />
+            <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" spellCheck={false} required aria-describedby="sobre-contato" />
+            <Campo
+              rotulo="Celular (opcional)"
+              name="telefone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder="(11) 98765-4321"
+              aria-describedby="sobre-contato"
+            />
+          </div>
+          <p id="sobre-contato" className="dica">
+            Vamos mandar um código para confirmar o e-mail; é por ele que você recupera a senha. Com o celular, dá para entrar sem
+            digitar o e-mail.
+          </p>
         </div>
         <div>
-          <label className="rotulo" htmlFor="email">
-            E-mail
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" required className="campo" />
-          <p className="mt-1 text-xs text-suave">Vamos mandar um código para confirmar. É por ele que você recupera a senha.</p>
-        </div>
-        <div>
-          <label className="rotulo" htmlFor="telefone">
-            Celular <span className="font-normal text-suave">(opcional, para entrar com ele)</span>
-          </label>
-          <input
-            id="telefone"
-            name="telefone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel-national"
-            placeholder="(11) 98765-4321"
-            className="campo"
-          />
-        </div>
-        <div>
-          <label className="rotulo" htmlFor="senha">
-            Senha
-          </label>
-          <input
-            id="senha"
-            name="senha"
-            type="password"
-            autoComplete="new-password"
-            minLength={6}
-            required
-            className="campo"
-          />
+          <CampoSenha nova />
+          <p className="dica">Pelo menos 6 caracteres.</p>
         </div>
       </Formulario>
-      <p className="mt-6 text-center text-[15px] text-suave">
+      <p className="mt-6 border-t border-borda pt-6 text-center text-suave">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-normal text-marca-forte">
+        <Link href="/entrar" className="link -my-3 inline-block py-3 text-texto">
           Entrar
         </Link>
       </p>
