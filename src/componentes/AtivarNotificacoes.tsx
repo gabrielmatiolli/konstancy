@@ -98,31 +98,29 @@ export function AtivarNotificacoes() {
   const ligado = estado === "ligado";
 
   return (
-    <section className="cartao p-4">
+    <section className="cartao p-5">
       <div className="flex items-start gap-4">
-        <span
-          className={`grid size-12 shrink-0 place-items-center rounded-xl ${
-            ligado ? "bg-marca-suave text-marca-forte" : "bg-superficie-2 text-suave"
-          }`}
-        >
-          {ligado ? <Bell className="size-6" /> : <BellOff className="size-6" />}
-        </span>
+        {ligado ? <Bell className="mt-0.5 size-6 shrink-0" aria-hidden /> : <BellOff className="mt-0.5 size-6 shrink-0" aria-hidden />}
         <div className="min-w-0 flex-1">
-          <p className="font-normal">Avisos neste aparelho</p>
-          <p className="mt-0.5 text-sm text-suave">{textos[estado]}</p>
+          <h2 className="font-semibold">Avisos neste aparelho</h2>
+          <p className="mt-0.5 min-h-[2lh] text-[15px] text-suave md:min-h-0" aria-live="polite">
+            {textos[estado]}
+          </p>
         </div>
       </div>
+      {/* Guarda o lugar do botão, para o que vem embaixo não descer enquanto a pessoa mira. */}
+      {estado === "carregando" && <div className="esqueleto mt-5 h-12 rounded-full" aria-hidden />}
       {estado === "desligado" && (
-        <button className="btn-primario mt-4 w-full" onClick={ligar} disabled={ocupado}>
-          {ocupado ? <Loader2 className="size-5 animate-spin" /> : <Bell className="size-5" />} Ativar avisos
+        <button type="button" className="btn-primario mt-5 w-full" onClick={ligar} disabled={ocupado}>
+          {ocupado ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Bell className="size-5" aria-hidden />} Ativar avisos
         </button>
       )}
       {ligado && (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button className="btn-suave" onClick={() => enviarPushDeTeste()} disabled={ocupado}>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" className="btn-suave px-3" onClick={() => enviarPushDeTeste()} disabled={ocupado}>
             Enviar teste
           </button>
-          <button className="btn-suave" onClick={desligar} disabled={ocupado}>
+          <button type="button" className="btn-suave px-3" onClick={desligar} disabled={ocupado}>
             Desligar
           </button>
         </div>

@@ -1,47 +1,44 @@
-// Ícones do PWA a partir do símbolo (K de quadrados): node scripts/gerar-icones.mjs
+// Ícones do PWA a partir do símbolo (o K montado com dias, de componentes/Marca.tsx):
+// node scripts/gerar-icones.mjs
 import sharp from "sharp";
 
-const FLORESTA = "#08372a";
-const VERDE = "#12b76a";
-const QUADRADOS = [
-  [0, 0], [0, 10], [0, 20], [0, 30], [0, 40],
-  [10, 20], [20, 10], [30, 0], [20, 30],
-];
+const CLARO = "#11a862";
+const ESCURO = "#04713d";
+const HOJE = "#a9f0cb";
 
-/** `escala`: quanto do ícone o K ocupa — o maskable precisa caber na zona segura (80%). */
-function svg(lado, escala, cantos = true) {
-  const altura = lado * escala;
-  const s = altura / 48;
-  const largura = 38 * s;
-  const ox = (lado - largura) / 2;
-  const oy = (lado - altura) / 2;
-  const r = (x, y, cor) =>
-    `<rect x="${ox + x * s}" y="${oy + y * s}" width="${8 * s}" height="${8 * s}" rx="${2.5 * s}" fill="${cor}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="0 0 ${lado} ${lado}">
-  <rect width="${lado}" height="${lado}" ${cantos ? `rx="${lado * 0.22}"` : ""} fill="${FLORESTA}"/>
-  ${QUADRADOS.map(([x, y]) => r(x, y, VERDE)).join("")}
-  ${r(30, 40, "#ffffff")}
-</svg>`;
+/** O símbolo, com `altura` px, no centro de um quadrado de `lado` px. */
+function simbolo(lado, altura, cor, corDeHoje) {
+  const e = altura / 52;
+  const x = (lado - 39.5 * e) / 2;
+  const y = (lado - altura) / 2;
+  return `<g transform="translate(${x} ${y}) scale(${e})" fill="${cor}">
+    <rect width="11" height="52" rx="5.5"/>
+    <circle cx="17" cy="26" r="5.5"/><circle cx="25.5" cy="16" r="5.5"/><circle cx="34" cy="6" r="5.5"/><circle cx="25.5" cy="36" r="5.5"/>
+    <circle cx="34" cy="46" r="5.5" fill="${corDeHoje}"/>
+  </g>`;
 }
 
-// Badge da barra de status do Android: só o alfa importa (o K em branco).
-const badge = (() => {
-  const s = 1.6;
-  const ox = (96 - 38 * s) / 2;
-  const oy = (96 - 48 * s) / 2;
-  const todos = [...QUADRADOS, [30, 40]];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">${todos
-    .map(([x, y]) => `<rect x="${ox + x * s}" y="${oy + y * s}" width="${8 * s}" height="${8 * s}" rx="${2.5 * s}" fill="#fff"/>`)
-    .join("")}</svg>`;
-})();
+/** `escala`: quanto do ícone o K ocupa. O maskable precisa caber na zona segura (80%). */
+function icone(lado, escala, cantos = 0) {
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}">
+    <defs><linearGradient id="f" x1="0.2" y1="0" x2="0.8" y2="1"><stop stop-color="${CLARO}"/><stop offset="1" stop-color="${ESCURO}"/></linearGradient></defs>
+    <rect width="${lado}" height="${lado}" rx="${lado * cantos}" fill="url(#f)"/>
+    ${simbolo(lado, lado * escala, "#fff", HOJE)}
+  </svg>`);
+}
 
-const saida = "public/icones";
+const gravar = (svg, arquivo) => sharp(svg).png({ compressionLevel: 9 }).toFile(arquivo);
+
 // O Android e o iOS aplicam a própria máscara: os ícones "any" e o apple-icon vão sem cantos.
-await sharp(Buffer.from(svg(192, 0.6, false))).png().toFile(`${saida}/icone-192.png`);
-await sharp(Buffer.from(svg(512, 0.6, false))).png().toFile(`${saida}/icone-512.png`);
-await sharp(Buffer.from(svg(512, 0.46, false))).png().toFile(`${saida}/icone-maskable-512.png`);
-await sharp(Buffer.from(svg(180, 0.6, false))).png().toFile("src/app/apple-icon.png");
-await sharp(Buffer.from(badge)).png().toFile(`${saida}/badge-96.png`);
-// Favicon da aba: com cantos, fica melhor sobre a barra do navegador.
-await sharp(Buffer.from(svg(48, 0.62, true))).png().toFile("src/app/icon.png");
+await gravar(icone(192, 0.56), "public/icones/icone-192.png");
+await gravar(icone(512, 0.56), "public/icones/icone-512.png");
+await gravar(icone(512, 0.44), "public/icones/icone-maskable-512.png");
+await gravar(icone(180, 0.56), "src/app/apple-icon.png");
+// Aba do navegador: com cantos e o K maior, para ler a 16 px.
+await gravar(icone(48, 0.7, 0.24), "src/app/icon.png");
+// Badge da barra de status do Android: só o alfa importa (o K em branco).
+await gravar(
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">${simbolo(96, 78, "#fff", "#fff")}</svg>`),
+  "public/icones/badge-96.png",
+);
 console.log("Ícones gerados.");

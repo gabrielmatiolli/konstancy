@@ -1,61 +1,82 @@
-@import "tailwindcss";
+/* Procura classes só em src/: os exemplos em docs/ não viram CSS. */
+@import "tailwindcss" source("..");
 
 /*
- * Sistema visual do Konstancy — direção "Verde Konstancy" (G).
+ * Sistema visual do Konstancy — "Foto primeiro".
  *
- * Marca: verde-esmeralda vivo nos dias treinados, no botão principal e no
- * símbolo; floresta profunda nos blocos de destaque; tinta (verde quase
- * preto) no texto — inclusive sobre o verde, que assim fica mais vivo.
- * Sem amarelo: o "hoje" é um anel. Outfit em pesos leves (200 números,
- * 300 títulos, 400 texto, 500/600 rótulos espaçados). Cantos médios.
+ * A linguagem parte do Airbnb: fundo branco, a foto como protagonista, cantos
+ * generosos, ações em pílula, sombra só no que flutua e a cor da marca usada
+ * com economia. O que é nosso: o verde, a fita da sequência (dias seguidos
+ * viram uma barra contínua) e os pictogramas das atividades.
  *
- * Igual em Android, iPhone e desktop: fonte própria, ícones SVG (lucide) e
- * controles desenhados aqui. Leve para Android de entrada: sem
- * backdrop-filter nem sombras grandes, cards fora da tela não são desenhados
+ * Guia completo, com o porquê de cada regra: docs/design-system.md
+ *
+ * Leve para Android de entrada: sem backdrop-filter, sombra só em poucos
+ * elementos por tela, cards fora da tela não são desenhados
  * (content-visibility) e animações só em transform/opacity.
  */
 
 :root {
-  --fundo: #f4f7f5;
+  --fundo: #ffffff;
   --superficie: #ffffff;
-  --superficie-2: #e9efec;
-  --texto: #0b1f17;
-  --texto-suave: #5a6b63;
-  --borda: #e0e7e3;
-  /* Verde Konstancy (preenchimentos), verde de texto (AA sobre claro), menta e
-     a cor do texto sobre o verde. */
-  --marca: #12b76a;
-  --marca-forte: #0a6b44;
-  --marca-suave: #dcf5e8;
-  --marca-texto: #0b1f17;
-  /* Blocos de destaque (topo do início e do desafio). */
-  --floresta: #08372a;
-  --floresta-2: #0e4a37;
-  --floresta-linha: #1e5a46;
-  --sobre-floresta: #bfe3d1;
-  --curtida: #e5364d;
-  --perigo: #c8302f;
-  --altura-nav: 4.5rem;
+  --superficie-2: #f4f6f5;
+  --superficie-3: #e8ebe9;
+  --texto: #1b201d;
+  --texto-suave: #626966;
+  /* Fios e divisórias; a forte contorna campos (3:1 sobre o fundo). */
+  --borda: #e1e5e3;
+  --borda-forte: #858d89;
+
+  /*
+   * Verde Konstancy. Para trocar a cor do produto, mude só este bloco (e o
+   * equivalente no modo escuro):
+   *   marca, marca-2  preenchimento de botões (texto em marca-texto, 4,5:1)
+   *   marca-viva      gráficos: fita, anéis, símbolo (3:1)
+   *   marca-forte     texto verde
+   *   marca-suave     fundo tingido
+   */
+  --marca: #08874b;
+  --marca-2: #05703f;
+  --marca-viva: #0fa35d;
+  --marca-forte: #006a3a;
+  --marca-suave: #e4f6ec;
+  --marca-texto: #ffffff;
+
+  --perigo: #c2261f;
+  --perigo-suave: #fdeeec;
+  --perigo-texto: #ffffff;
+
+  /* Elevação: 1 botão sobre a foto · 2 cartão que flutua · 3 pílula e folha. */
+  --sombra-1: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 4px rgb(0 0 0 / 0.12);
+  --sombra-2: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.04), 0 6px 16px rgb(0 0 0 / 0.08);
+  --sombra-3: 0 0 0 1px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.12);
+
+  --altura-nav: 4.25rem;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #07140f;
-    --superficie: #0e1f18;
-    --superficie-2: #15291f;
-    --texto: #eaf3ee;
-    --texto-suave: #9db3a8;
-    --borda: #1d352b;
-    --marca: #1dc985;
-    --marca-forte: #4bd99a;
-    --marca-suave: #123a2b;
-    --marca-texto: #04130d;
-    --floresta: #0b2d22;
-    --floresta-2: #124535;
-    --floresta-linha: #22594a;
-    --sobre-floresta: #a9d6c0;
-    --perigo: #f0605f;
+  :root:not(:has(.sempre-clara)) {
+    --fundo: #101312;
+    --superficie: #191d1b;
+    --superficie-2: #222725;
+    --superficie-3: #2d3330;
+    --texto: #f1f4f2;
+    --texto-suave: #a6afaa;
+    --borda: #2c322f;
+    --borda-forte: #77807b;
+    --marca: #35c985;
+    --marca-2: #1fb573;
+    --marca-viva: #2fcf88;
+    --marca-forte: #6fe3ae;
+    --marca-suave: #143324;
+    --marca-texto: #04150d;
+    --perigo: #ff9187;
+    --perigo-suave: #3a1c1a;
+    --perigo-texto: #2a0806;
+    --sombra-1: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.4);
+    --sombra-2: 0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.4);
+    --sombra-3: 0 0 0 1px rgb(255 255 255 / 0.1), 0 6px 20px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
 }
@@ -64,20 +85,38 @@
   --color-fundo: var(--fundo);
   --color-superficie: var(--superficie);
   --color-superficie-2: var(--superficie-2);
+  --color-superficie-3: var(--superficie-3);
   --color-texto: var(--texto);
   --color-suave: var(--texto-suave);
   --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
   --color-marca: var(--marca);
+  --color-marca-2: var(--marca-2);
+  --color-marca-viva: var(--marca-viva);
   --color-marca-forte: var(--marca-forte);
   --color-marca-suave: var(--marca-suave);
   --color-marca-texto: var(--marca-texto);
-  --color-floresta: var(--floresta);
-  --color-floresta-2: var(--floresta-2);
-  --color-floresta-linha: var(--floresta-linha);
-  --color-sobre-floresta: var(--sobre-floresta);
-  --color-curtida: var(--curtida);
   --color-perigo: var(--perigo);
-  --font-sans: var(--font-outfit);
+  --color-perigo-suave: var(--perigo-suave);
+  --color-perigo-texto: var(--perigo-texto);
+  /* Fixas: o que fica sobre uma foto não muda com o tema. */
+  --color-tinta: #1b201d;
+  --color-curtida: #e5364d;
+  --color-floresta: #07301f;
+  --color-menta: #35d08a;
+
+  --shadow-1: var(--sombra-1);
+  --shadow-2: var(--sombra-2);
+  --shadow-3: var(--sombra-3);
+
+  --radius-campo: 0.75rem;
+  --radius-miniatura: 0.875rem;
+  --radius-cartao: 1.25rem;
+  --radius-folha: 2rem;
+
+  --ease-suave: cubic-bezier(0.2, 0, 0, 1);
+
+  --font-sans: var(--font-figtree);
 }
 
 @layer base {
@@ -85,14 +124,24 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* O alvo de uma âncora ou do Tab nunca para atrás das barras fixas. */
+    scroll-padding-block: 4rem calc(var(--altura-nav) + 1.5rem);
+    @media (width >= 48rem) {
+      scroll-padding-block: 6rem 1.5rem;
+    }
   }
   body {
     background: var(--fundo);
     color: var(--texto);
-    font-family: var(--font-outfit), system-ui, sans-serif;
-    font-weight: 300;
+    font-family: var(--font-figtree), system-ui, sans-serif;
     overscroll-behavior-y: none;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   button,
   a,
@@ -103,8 +152,15 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
   :focus-visible {
-    outline: 2px solid var(--marca);
+    outline: 2px solid var(--texto);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -113,87 +169,355 @@
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
-/* Componentes como @utility para poderem ser compostos com @apply. */
-@utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda bg-superficie px-5 text-[15px] font-normal transition-[transform,background-color] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+/* ------------------------------------------------------------------ *
+ * Texto
+ * ------------------------------------------------------------------ */
+
+/* `wrap-anywhere`: dentro de grid ou flex, nome ou link sem espaço quebra em vez de alargar a tela. */
+@utility titulo-pagina {
+  @apply text-[28px] leading-[1.14] font-bold tracking-[-0.025em] text-balance wrap-anywhere md:text-[32px];
 }
+/* Título de seção: "Hoje", "Semana da família". */
+@utility subtitulo {
+  @apply text-xl leading-6 font-semibold tracking-[-0.015em] md:text-[22px] md:leading-7;
+}
+@utility link {
+  @apply font-semibold underline decoration-1 underline-offset-4 hover:decoration-2;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ações. Como @utility para poderem ser compostas com @apply.
+ * ------------------------------------------------------------------ */
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-center text-base leading-tight font-semibold transition-[transform,background-color,background-position] duration-200 ease-suave active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+}
+/* Uma por tela: a ação que a tela existe para provocar. */
 @utility btn-primario {
-  @apply btn border-transparent bg-marca font-medium text-marca-texto;
+  @apply btn bg-marca text-marca-texto;
+  background-image: linear-gradient(100deg, var(--marca) 20%, var(--marca-2) 80%);
+  background-size: 180% 100%;
+  &:hover {
+    background-position: 100% 0;
+  }
 }
 @utility btn-suave {
-  @apply btn border-transparent bg-superficie-2;
+  @apply btn bg-superficie-2 text-texto hover:bg-superficie-3 active:bg-superficie-3;
 }
 @utility btn-perigo {
-  @apply btn border-transparent bg-perigo/10 text-perigo;
+  @apply btn bg-perigo text-perigo-texto;
 }
 @utility btn-icone {
-  @apply inline-grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color] duration-150 active:scale-90 active:bg-superficie-2;
+  @apply inline-grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color] duration-200 ease-suave hover:bg-superficie-2 active:scale-90 active:bg-superficie-3;
 }
+/* Redondo e elevado, para ficar sobre a foto. */
+@utility btn-flutuante {
+  @apply btn-icone bg-superficie text-texto shadow-1;
+}
+/* Etiqueta branca sobre a foto (atividade, dias que faltam). */
+@utility pilula {
+  @apply inline-flex h-7 items-center gap-1.5 rounded-full bg-white/95 px-2.5 text-[13px] leading-none font-semibold text-tinta shadow-[0_1px_3px_rgb(0_0_0/0.18)];
+}
+/* Opção de escolha (rádio dentro de um label). */
+@utility chip {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-borda-forte/45 bg-superficie px-4 text-[15px] font-medium transition-[border-color,background-color,box-shadow] duration-150 hover:border-texto has-checked:border-texto has-checked:bg-superficie-2 has-checked:shadow-[inset_0_0_0_1px_var(--texto)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-texto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Campos: o rótulo mora dentro e sobe quando há texto (ver Campo.tsx).
+ * ------------------------------------------------------------------ */
+
 @utility campo {
-  @apply min-h-12 w-full rounded-xl border border-borda bg-superficie px-4 py-3 text-base font-normal outline-none transition-colors placeholder:text-suave placeholder:font-light focus:border-marca;
+  position: relative;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--radius-campo);
+  background: var(--superficie);
+  & > :is(input, textarea) {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    border-radius: inherit;
+    background: transparent;
+    padding: 1.5rem 1rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    outline: none;
+    &::placeholder {
+      color: transparent;
+    }
+    &:focus::placeholder {
+      color: var(--texto-suave);
+    }
+  }
+  & > label {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    max-width: calc(100% - 2rem);
+    overflow: hidden;
+    color: var(--texto-suave);
+    line-height: 3.4rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transition: transform 0.15s var(--ease-suave);
+  }
+  /* Com texto, em foco ou num tipo que sempre mostra algo (data): rótulo pequeno em cima. */
+  & > :is(input, textarea):is(:focus, :not(:placeholder-shown), :autofill) ~ label {
+    transform: translateY(-0.72rem) scale(0.78);
+  }
+  /* O navegador pinta o que preenche sozinho; aqui ele fica na cor do campo. */
+  & > :autofill {
+    box-shadow: inset 0 0 0 4rem var(--superficie);
+    -webkit-text-fill-color: var(--texto);
+  }
+  &:focus-within {
+    border-color: var(--texto);
+    box-shadow: inset 0 0 0 1px var(--texto);
+  }
+}
+/* Campos colados num bloco só, como um formulário de reserva. */
+@utility grupo-de-campos {
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--radius-campo);
+  & .campo {
+    border-width: 0;
+    border-radius: 0;
+    &:focus-within {
+      z-index: 1;
+      box-shadow: 0 0 0 2px var(--texto);
+    }
+  }
+  & > .campo + .campo {
+    border-top: 1px solid var(--borda-forte);
+  }
+  /* Só os cantos de fora são redondos. */
+  & > .campo:first-child {
+    border-start-start-radius: 0.6875rem;
+    border-start-end-radius: 0.6875rem;
+  }
+  & > .campo:last-child {
+    border-end-start-radius: 0.6875rem;
+    border-end-end-radius: 0.6875rem;
+  }
+  & > .grid > .campo:first-child {
+    border-radius: 0.6875rem 0 0 0.6875rem;
+  }
+  & > .grid > .campo:last-child {
+    border-radius: 0 0.6875rem 0.6875rem 0;
+  }
 }
 @utility rotulo {
-  @apply mb-1.5 block text-sm font-normal;
+  @apply mb-3 block text-lg leading-6 font-semibold tracking-[-0.01em];
 }
-@utility cartao {
-  @apply rounded-2xl border border-borda bg-superficie;
-}
-@utility titulo-pagina {
-  @apply text-[28px] leading-tight font-light tracking-[-0.02em];
-}
-/* Rótulo de seção: pequeno, em caixa alta e espaçado. */
-@utility subtitulo {
-  @apply text-[11px] font-semibold tracking-[0.14em] text-suave uppercase;
+@utility dica {
+  @apply mt-2 text-sm text-suave;
 }
 @utility erro {
-  @apply rounded-xl bg-perigo/10 px-4 py-3 text-sm font-normal text-perigo;
+  @apply rounded-2xl bg-perigo-suave px-4 py-3 text-[15px] leading-snug font-medium text-perigo;
 }
-@utility chip {
-  @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] border border-borda bg-superficie px-3.5 text-sm font-normal transition-colors has-checked:border-texto has-checked:bg-texto has-checked:text-fundo;
+
+/* ------------------------------------------------------------------ *
+ * Superfícies
+ * ------------------------------------------------------------------ */
+
+@utility cartao {
+  @apply rounded-cartao border border-borda bg-superficie;
 }
-/* Número grande e ultraleve — a "voz" da marca (2/4, 12, 5). */
-@utility numero {
-  @apply font-extralight tracking-[-0.04em] tabular-nums;
+/* Uma coluna para telas de formulário e lista. */
+@utility coluna {
+  @apply mx-auto w-full max-w-xl;
 }
-/* Card fora da tela não é desenhado — alivia a rolagem do feed em aparelho fraco. */
+/*
+ * Tela de detalhe (check-in, desafio): no celular, foto de borda a borda e uma
+ * folha branca que sobe por cima dela; no computador, foto e texto lado a lado.
+ */
+@utility detalhe {
+  @apply -mt-[max(1rem,env(safe-area-inset-top))] md:mt-0 md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-start md:gap-12 lg:gap-16;
+}
+@utility detalhe-foto {
+  @apply relative -mx-5 md:sticky md:top-28 md:mx-0;
+}
+@utility detalhe-folha {
+  @apply relative -mx-5 -mt-8 rounded-t-folha bg-fundo px-5 pt-7 md:m-0 md:rounded-none md:p-0;
+}
+/* Fila que rola de lado e encaixa; no celular vai até a borda da tela. A folga
+   em volta é do anel de foco, que a rolagem cortaria. `relative` prende aqui o
+   que for sr-only: solto, ele alargaria a página inteira. */
+@utility trilho {
+  @apply relative -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 py-1.5 md:-mx-1.5 md:scroll-px-1.5 md:gap-4 md:px-1.5;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+/* Fileira longe da tela não é desenhada nem baixa as fotos: alivia aparelho fraco e 4G. */
 @utility leve {
   content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
+  contain-intrinsic-size: auto 17rem;
 }
+
+/* ------------------------------------------------------------------ *
+ * Movimento
+ * ------------------------------------------------------------------ */
 
 @keyframes surgir {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
 }
 @utility surgir {
-  animation: surgir 0.22s ease-out both;
+  animation: surgir 0.28s var(--ease-suave) both;
 }
 
-@keyframes acender {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
+@keyframes pulsar {
+  40% {
+    transform: scale(1.28);
   }
 }
-/* Grade de dias da landing, enchendo em cascata. */
-@utility acender {
-  animation: acender 0.5s ease-out both;
+/* Coração ao curtir. */
+@utility pulsar {
+  animation: pulsar 0.32s var(--ease-suave);
 }
 
 @keyframes brilho {
   to {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
-/* Esqueleto de carregamento. */
+/* Esqueleto de carregamento: o brilho corre só com transform. */
 @utility esqueleto {
-  background: linear-gradient(90deg, var(--superficie-2) 25%, var(--borda) 50%, var(--superficie-2) 75%);
-  background-size: 200% 100%;
-  animation: brilho 1.4s linear infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--superficie-2);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--superficie-3), transparent);
+    animation: brilho 1.4s ease-in-out infinite;
+  }
+}
+
+/*
+ * Landing, no ritmo da rolagem e só em CSS: a fita se desenrola ao entrar na
+ * tela, e a barra de ação do celular sobe quando o botão do alto já passou.
+ * Navegador sem suporte mostra as duas desde o começo.
+ */
+@keyframes desenrolar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@utility desenrolar {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: desenrolar linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+@keyframes subir {
+  from {
+    transform: translateY(110%);
+  }
+}
+@utility subir-ao-rolar {
+  @supports (animation-timeline: scroll()) {
+    animation: subir linear both;
+    animation-timeline: scroll(root);
+    animation-range: 45svh 60svh;
+  }
+}
+
+/* Folha de confirmação: sobe ao abrir, desce ao fechar. */
+@utility folha-modal {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    transform 0.28s var(--ease-suave),
+    opacity 0.2s,
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
+  &::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 0.28s,
+      overlay 0.28s allow-discrete,
+      display 0.28s allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: none;
+    &::backdrop {
+      background: rgb(0 0 0 / 0.5);
+    }
+    @starting-style {
+      opacity: 0;
+      transform: translateY(2.5rem);
+      &::backdrop {
+        background: rgb(0 0 0 / 0);
+      }
+    }
+  }
+}
+
+/*
+ * Transições entre telas (React <ViewTransition>). A foto tocada no feed cresce
+ * até virar a foto da tela do check-in; o conteúdo novo entra com um leve
+ * esmaecer. Navegador sem suporte só troca de tela.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.foto) {
+  animation-duration: 0.36s;
+  animation-timing-function: var(--ease-suave);
+}
+::view-transition-old(.foto),
+::view-transition-new(.foto) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+::view-transition-new(.chegar) {
+  animation: surgir 0.24s var(--ease-suave) both;
+}
+/* A navegação fica parada, por cima, enquanto a tela troca. */
+::view-transition-group(nav-topo),
+::view-transition-group(nav-inferior) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(nav-topo),
+::view-transition-old(nav-inferior) {
+  display: none;
+}
+::view-transition-new(nav-topo),
+::view-transition-new(nav-inferior) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

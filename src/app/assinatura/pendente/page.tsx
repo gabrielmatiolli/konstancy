@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { CreditCard } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { familiaAtual } from "@/lib/familia";
 import { planoPorId, usoLiberado } from "@/lib/planos";
@@ -27,64 +26,63 @@ export default async function PaginaAssinaturaPendente() {
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-sm space-y-5 px-5 py-10">
-      <div className="flex flex-col items-center text-center">
-        <Marca tamanho={56} />
-        <h1 className="mt-4 text-[26px] font-light">{familia.nome} está em pausa</h1>
-        <p className="text-suave">A assinatura terminou, mas os check-ins e as fotos continuam guardados.</p>
-      </div>
-
-      {papel === "ADMIN" ? (
-        <section className="cartao p-5">
-          <div className="mb-4 flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-xl bg-marca-suave text-marca-forte">
-              <CreditCard className="size-5" />
-            </span>
-            <div>
-              <h2 className="font-normal">Reativar a família</h2>
-              <p className="text-sm text-suave">Volta tudo na hora, do jeito que estava.</p>
-            </div>
-          </div>
-          <Formulario acao={reativarAssinatura} textoBotao="Reativar assinatura" textoEnviando="Indo para o pagamento…">
-            <SeletorDePlano
-              selecionado={planoPorId(assinatura.plano)!.membros >= membros ? assinatura.plano : "GRANDE"}
-              minimo={membros}
-            />
-          </Formulario>
-        </section>
-      ) : (
-        <p className="cartao p-5 text-center text-[15px] text-suave">
-          Peça para um administrador da família reativar a assinatura.
-        </p>
-      )}
-
-      {outras.length > 0 && (
-        <ul className="cartao divide-y divide-borda overflow-hidden">
-          {outras.map(({ familia: f }) => (
-            <li key={f.id} className="flex min-h-14 items-center justify-between px-4">
-              <span className="font-medium">{f.nome}</span>
-              <form action={trocarFamiliaAtiva.bind(null, f.id)}>
-                <button className="btn-suave min-h-10 px-4 text-sm">Abrir</button>
-              </form>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="flex flex-col items-center gap-1">
-        <BotaoConfirmar
-          acao={sairDaFamilia}
-          pergunta={`Sair de ${familia.nome}?`}
-          detalhe="Você para de ver os check-ins e sai dos desafios desta família."
-          textoConfirmar="Sair"
-          className="min-h-11 px-4 text-sm font-medium text-perigo"
-        >
-          Sair desta família
-        </BotaoConfirmar>
+    <div className="coluna px-5 py-6 md:py-10">
+      <header className="flex items-center justify-between gap-4">
+        <Marca />
         <form action={sair}>
-          <button className="min-h-11 px-4 text-sm font-medium text-suave">Sair da conta</button>
+          <button className="link min-h-11 text-[15px]">Sair da conta</button>
         </form>
-      </div>
-    </main>
+      </header>
+
+      <main className="mt-10 md:mt-16">
+        <h1 className="titulo-pagina">{familia.nome} está em pausa</h1>
+        <p className="mt-2 text-lg text-pretty text-suave">
+          A assinatura terminou, mas os check-ins e as fotos continuam guardados.
+        </p>
+
+        {papel === "ADMIN" ? (
+          <section className="cartao mt-8 rounded-3xl p-5 sm:p-7">
+            <h2 className="subtitulo">Reativar a família</h2>
+            <p className="mt-1 mb-6 text-suave">Volta tudo na hora, do jeito que estava.</p>
+            <Formulario acao={reativarAssinatura} textoBotao="Reativar assinatura" textoEnviando="Indo para o pagamento…" className="space-y-6">
+              <SeletorDePlano
+                selecionado={planoPorId(assinatura.plano)!.membros >= membros ? assinatura.plano : "GRANDE"}
+                minimo={membros}
+              />
+            </Formulario>
+          </section>
+        ) : (
+          <p className="mt-8 rounded-2xl bg-superficie-2 p-5">Peça para um administrador da família reativar a assinatura.</p>
+        )}
+
+        {outras.length > 0 && (
+          <section className="mt-10">
+            <h2 className="subtitulo">Suas outras famílias</h2>
+            <ul className="mt-2 divide-y divide-borda">
+              {outras.map(({ familia: f }) => (
+                <li key={f.id} className="flex min-h-18 items-center justify-between gap-4 py-3">
+                  <span className="min-w-0 truncate font-semibold">{f.nome}</span>
+                  <form action={trocarFamiliaAtiva.bind(null, f.id)}>
+                    <button className="btn-suave min-h-11 px-5 text-[15px]">Abrir</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="mt-8 border-t border-borda pt-3">
+          <BotaoConfirmar
+            acao={sairDaFamilia}
+            pergunta={`Sair de ${familia.nome}?`}
+            detalhe="Você para de ver os check-ins e sai dos desafios desta família."
+            textoConfirmar="Sair"
+            className="min-h-12 font-semibold text-perigo hover:underline"
+          >
+            Sair desta família
+          </BotaoConfirmar>
+        </div>
+      </main>
+    </div>
   );
 }

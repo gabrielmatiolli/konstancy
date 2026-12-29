@@ -7,7 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { exigirFamilia } from "@/lib/familia";
 import { hoje, paraDate, rotuloCurto } from "@/lib/datas";
-import { planoPorId } from "@/lib/planos";
+import { limiteDeDesafios } from "@/lib/desafios";
 import { membrosExceto, notificar } from "@/lib/push";
 import type { EstadoDoForm } from "@/acoes/estado";
 
@@ -31,14 +31,8 @@ export async function criarDesafio(_: EstadoDoForm, form: FormData): Promise<Est
   if (!dados.success) return { erro: dados.error.issues[0].message };
   const d = dados.data;
 
-  const plano = assinatura && planoPorId(assinatura.plano);
-  if (plano?.desafios) {
-    const ativos = await prisma.desafio.count({ where: { familiaId: familia.id, dataFim: { gte: paraDate(hoje()) } } });
-    if (ativos >= plano.desafios) {
-      const limite = plano.desafios === 1 ? "1 desafio" : `${plano.desafios} desafios`;
-      return { erro: `O plano ${plano.nome} tem até ${limite} ao mesmo tempo. Espere um terminar ou mude de plano.` };
-    }
-  }
+  const limite = await limiteDeDesafios(familia.id, assinatura?.plano);
+  if (limite) return { erro: limite };
 
   // "Todos participam" inscreve a família inteira; senão só o criador, e os
   // outros entram pelo botão Participar.

@@ -1,35 +1,35 @@
 /**
- * Símbolo do Konstancy: um K montado com "dias" — os mesmos quadrados de
- * cantos suaves da grade da semana. O último quadrado (a ponta de baixo) é o
- * dia de hoje, na cor do texto.
+ * Símbolo do Konstancy: um K montado com dias. A haste é uma sequência — dias
+ * seguidos viram uma barra, como na fita da semana — e cada bolinha é um dia
+ * solto. A última, na ponta de baixo, é o dia de hoje.
  */
-const QUADRADOS: [number, number][] = [
-  [0, 0], [0, 10], [0, 20], [0, 30], [0, 40],
-  [10, 20], [20, 10], [30, 0], [20, 30],
+const DIAS = [
+  [17, 26],
+  [25.5, 16],
+  [34, 6],
+  [25.5, 36],
 ];
 
-export function Marca({ tamanho = 56, fundo = true }: { tamanho?: number; fundo?: boolean }) {
-  const simbolo = (
-    <svg
-      viewBox="0 0 38 48"
-      width={fundo ? tamanho * 0.5 : tamanho}
-      height={fundo ? tamanho * 0.6 : tamanho * 1.26}
-      role="img"
-      aria-label="Konstancy"
-    >
-      {QUADRADOS.map(([x, y]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width="8" height="8" rx="2.5" className="fill-marca" />
+export function Simbolo({ altura = 32 }: { altura?: number }) {
+  return (
+    <svg viewBox="0 0 40 52" height={altura} width={(altura * 40) / 52} className="shrink-0" aria-hidden>
+      <rect width="11" height="52" rx="5.5" className="fill-marca-viva" />
+      {DIAS.map(([x, y]) => (
+        <circle key={y} cx={x} cy={y} r="5.5" className="fill-marca-viva" />
       ))}
-      <rect x="30" y="40" width="8" height="8" rx="2.5" className={fundo ? "fill-white" : "fill-texto"} />
+      <circle cx="34" cy="46" r="5.5" className="fill-texto" />
     </svg>
   );
-  if (!fundo) return simbolo;
+}
+
+/** Símbolo e nome. `altura` é a do símbolo; o nome acompanha. */
+export function Marca({ altura = 28 }: { altura?: number }) {
   return (
-    <span
-      className="grid place-items-center rounded-[28%] bg-floresta"
-      style={{ width: tamanho, height: tamanho }}
-    >
-      {simbolo}
+    <span className="inline-flex items-center gap-2.5 text-texto">
+      <Simbolo altura={altura} />
+      <span translate="no" className="leading-none font-bold tracking-[-0.035em]" style={{ fontSize: altura * 0.9 }}>
+        konstancy
+      </span>
     </span>
   );
 }

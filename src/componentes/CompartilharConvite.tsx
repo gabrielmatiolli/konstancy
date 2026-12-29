@@ -34,7 +34,16 @@ async function copiar(texto: string) {
   return ok;
 }
 
-export function CompartilharConvite({ codigo, familia }: { codigo: string; familia: string }) {
+export function CompartilharConvite({
+  codigo,
+  familia,
+  className = "btn-primario",
+}: {
+  codigo: string;
+  familia: string;
+  /** Aparência do botão: discreto quando a família já está cheia. */
+  className?: string;
+}) {
   const [estado, setEstado] = useState<"parado" | "copiado" | "manual">("parado");
   const [linkManual, setLinkManual] = useState("");
   const campo = useRef<HTMLInputElement>(null);
@@ -65,31 +74,41 @@ export function CompartilharConvite({ codigo, familia }: { codigo: string; famil
   }
 
   return (
-    <div className="space-y-3">
-      <p className="rounded-xl bg-superficie-2 py-3 text-center text-3xl font-light tracking-[0.3em] tabular-nums select-all">
-        {codigo}
-      </p>
-      <button type="button" className="btn-primario w-full" onClick={compartilhar}>
+    <div className="space-y-4">
+      {/* Bilhete com o picote: também se dita por telefone, por isso o código é o maior texto da tela. */}
+      <div className="relative rounded-cartao bg-marca-suave px-4 pt-5 pb-4 text-center text-marca-forte">
+        <p className="text-sm font-medium">Código da família</p>
+        <p translate="no" className="mt-1 pl-[0.18em] text-[40px] leading-12 font-bold tracking-[0.18em] select-all">
+          {codigo}
+        </p>
+        <span className="absolute top-1/2 -left-2.5 size-5 -translate-y-1/2 rounded-full bg-superficie" aria-hidden />
+        <span className="absolute top-1/2 -right-2.5 size-5 -translate-y-1/2 rounded-full bg-superficie" aria-hidden />
+      </div>
+      <button type="button" className={`${className} w-full`} onClick={compartilhar}>
         {estado === "copiado" ? (
           <>
-            <Check className="size-5" /> Link copiado!
+            <Check className="size-5" strokeWidth={2.4} aria-hidden /> Link copiado!
           </>
         ) : (
           <>
-            <Share2 className="size-5" /> Enviar convite
+            <Share2 className="size-5" aria-hidden /> Enviar convite
           </>
         )}
       </button>
       {estado === "manual" && (
-        <div className="space-y-1 text-left">
-          <p className="text-xs text-suave">Não deu para copiar automaticamente. Segure o link abaixo e copie:</p>
-          <input
-            ref={campo}
-            readOnly
-            value={linkManual}
-            onFocus={(e) => e.currentTarget.select()}
-            className="campo text-sm"
-          />
+        <div className="space-y-2">
+          <p className="text-sm text-suave">Não deu para copiar automaticamente. Segure o link abaixo e copie:</p>
+          <div className="campo">
+            <input
+              ref={campo}
+              id="link-do-convite"
+              readOnly
+              value={linkManual}
+              onFocus={(e) => e.currentTarget.select()}
+              className="text-sm"
+            />
+            <label htmlFor="link-do-convite">Link do convite</label>
+          </div>
         </div>
       )}
     </div>

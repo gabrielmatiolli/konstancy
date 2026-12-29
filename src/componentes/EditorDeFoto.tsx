@@ -42,6 +42,7 @@ export function EditorDeFoto({ pessoa }: { pessoa: Pessoa }) {
         ref={entrada}
         type="file"
         accept="image/*"
+        aria-label="Foto de perfil"
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => {
@@ -54,24 +55,24 @@ export function EditorDeFoto({ pessoa }: { pessoa: Pessoa }) {
         onClick={() => entrada.current?.click()}
         disabled={pendente}
         aria-label="Trocar foto de perfil"
-        className="relative rounded-full transition-transform active:scale-95"
+        className="relative rounded-full transition-transform duration-200 ease-suave hover:scale-[1.02] active:scale-95"
       >
         {previa ? (
           // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:)
-          <img src={previa} alt="" className="size-24 rounded-full object-cover" />
+          <img src={previa} alt="" className="size-32 rounded-full object-cover" />
         ) : (
-          <Avatar usuario={pessoa} tamanho={96} />
+          <Avatar usuario={pessoa} tamanho={128} />
         )}
-        <span className="absolute right-0 bottom-0 grid size-9 place-items-center rounded-full border-[3px] border-fundo bg-marca text-marca-texto">
-          {pendente ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
+        <span className="absolute right-0 bottom-0 grid size-11 place-items-center rounded-full bg-superficie shadow-2">
+          {pendente ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Camera className="size-5" aria-hidden />}
         </span>
       </button>
-      <div className="flex gap-1">
+      <div className="flex gap-6">
         <button
           type="button"
           onClick={() => entrada.current?.click()}
           disabled={pendente}
-          className="min-h-10 rounded-lg px-3 text-sm font-medium text-marca-forte active:bg-superficie-2"
+          className="link min-h-11"
         >
           {pessoa.avatarVersao ? "Trocar foto" : "Adicionar foto"}
         </button>
@@ -80,13 +81,17 @@ export function EditorDeFoto({ pessoa }: { pessoa: Pessoa }) {
             type="button"
             disabled={pendente}
             onClick={() => iniciar(async () => void (await removerFoto()))}
-            className="min-h-10 rounded-lg px-3 text-sm font-medium text-suave active:bg-superficie-2"
+            className="link min-h-11 text-suave"
           >
             Remover
           </button>
         )}
       </div>
-      {erro && <p className="erro">{erro}</p>}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
     </div>
   );
 }

@@ -24,67 +24,82 @@ export default async function PaginaAssinatura() {
   ]);
 
   const proxima = assinatura.periodoFimEm && dataLonga.format(assinatura.periodoFimEm);
+  const emAtraso = assinatura.status === "past_due";
   const situacao = assinatura.cancelaEm
     ? `Cancelada. O acesso vai até ${dataLonga.format(assinatura.cancelaEm)}.`
-    : assinatura.status === "past_due"
+    : emAtraso
       ? "Pagamento em atraso. Atualize o cartão para não perder o acesso."
       : assinatura.status === "trialing"
         ? `Teste grátis até ${proxima}. A primeira cobrança é nesse dia.`
         : `Próxima cobrança em ${proxima}.`;
 
   return (
-    <div className="space-y-6">
-      <Topo voltar="/familia" titulo="Assinatura" sobretitulo={familia.nome} />
+    <div className="coluna">
+      <Topo voltar="/familia" titulo="Assinatura" subtitulo={familia.nome} />
 
-      <section className="rounded-2xl bg-floresta p-5 text-white">
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-sobre-floresta uppercase">Plano atual</p>
-        <div className="mt-1 flex items-baseline justify-between gap-3">
-          <p className="text-2xl font-light">{plano.nome}</p>
-          <p className="text-lg font-light tabular-nums">{formatarPreco(plano.precoCentavos)}/mês</p>
+      <section className="rounded-3xl bg-superficie p-6 shadow-3">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[15px] text-suave">Seu plano</p>
+            <h2 className="text-2xl leading-8 font-bold tracking-[-0.02em]">{plano.nome}</h2>
+          </div>
+          <p className="text-right tabular-nums">
+            <span className="block text-2xl leading-8 font-bold tracking-[-0.02em]">{formatarPreco(plano.precoCentavos)}</span>
+            <span className="text-[15px] text-suave">por mês</span>
+          </p>
         </div>
-        <p className="mt-3 text-sm text-sobre-floresta">
-          {membros} de {plano.membros} pessoas · {situacao}
-        </p>
+        <dl className="mt-5 divide-y divide-borda border-t border-borda">
+          <div className="flex justify-between gap-4 py-3.5">
+            <dt>Pessoas</dt>
+            <dd className="font-semibold tabular-nums">
+              {membros} de {plano.membros}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4 py-3.5">
+            <dt className="shrink-0">Quem assina</dt>
+            <dd className="truncate font-semibold">{responsavel ? "Você" : (quemAssina?.nome ?? "Outra pessoa da família")}</dd>
+          </div>
+        </dl>
+        <p className={emAtraso && !assinatura.cancelaEm ? "erro mt-2" : "mt-2 rounded-2xl bg-superficie-2 px-4 py-3 text-[15px]"}>{situacao}</p>
+        {responsavel && (
+          <form action={abrirPortal} className="mt-4">
+            <button className={`${emAtraso ? "btn-primario" : "btn-suave"} w-full px-3`}>Cartão, faturas e cancelamento</button>
+          </form>
+        )}
       </section>
 
       {responsavel ? (
-        <>
-          <form action={abrirPortal}>
-            <button className="btn w-full">Cartão, faturas e cancelamento</button>
-          </form>
-
-          <section className="space-y-2">
-            <h2 className="subtitulo">Trocar de plano</h2>
-            <ul className="cartao divide-y divide-borda overflow-hidden">
-              {PLANOS.filter((p) => p.id !== plano.id).map((p) => (
-                <li key={p.id} className="flex min-h-16 items-center gap-3 px-4 py-2">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{p.nome}</span>
-                    <span className="block text-sm text-suave">
-                      Até {p.membros} pessoas · {formatarPreco(p.precoCentavos)}/mês
-                    </span>
+        <section className="mt-12">
+          <h2 className="subtitulo">Trocar de plano</h2>
+          <ul className="mt-2 divide-y divide-borda">
+            {PLANOS.filter((p) => p.id !== plano.id).map((p) => (
+              <li key={p.id} className="flex min-h-20 items-center gap-4 py-4">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{p.nome}</span>
+                  <span className="block text-[15px] text-suave">
+                    Até {p.membros} pessoas · {formatarPreco(p.precoCentavos)}/mês
                   </span>
-                  {membros > p.membros ? (
-                    <span className="text-right text-xs text-suave">Vocês são {membros}</span>
-                  ) : (
-                    <BotaoConfirmar
-                      acao={trocarPlano.bind(null, p.id)}
-                      pergunta={`Trocar para ${p.nome}?`}
-                      detalhe={`Passa a custar ${formatarPreco(p.precoCentavos)} por mês. A diferença deste período entra na próxima fatura.`}
-                      textoConfirmar="Trocar"
-                      perigo={false}
-                      className="btn-suave min-h-10 px-4 text-sm"
-                    >
-                      Trocar
-                    </BotaoConfirmar>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
+                </span>
+                {membros > p.membros ? (
+                  <span className="text-right text-sm text-suave">Vocês são {membros}</span>
+                ) : (
+                  <BotaoConfirmar
+                    acao={trocarPlano.bind(null, p.id)}
+                    pergunta={`Trocar para ${p.nome}?`}
+                    detalhe={`Passa a custar ${formatarPreco(p.precoCentavos)} por mês. A diferença deste período entra na próxima fatura.`}
+                    textoConfirmar="Trocar"
+                    perigo={false}
+                    className="btn-suave min-h-11 px-5 text-[15px]"
+                  >
+                    Trocar
+                  </BotaoConfirmar>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : (
-        <p className="cartao p-4 text-center text-[15px] text-suave">
+        <p className="mt-6 text-center text-suave">
           Quem cuida da assinatura é {quemAssina?.nome ?? "outra pessoa da família"}.
         </p>
       )}
