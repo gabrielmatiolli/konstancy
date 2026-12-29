@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { selecaoPessoa } from "@/lib/pessoa";
 import { exigirFamilia } from "@/lib/familia";
+import { planoPorId } from "@/lib/planos";
 import {
   atualizarFamilia,
   entrarNaFamilia,
@@ -20,8 +23,9 @@ import { Topo } from "@/componentes/Topo";
 export const metadata = { title: "Família" };
 
 export default async function PaginaFamilia() {
-  const { usuario, familia, papel } = await exigirFamilia();
+  const { usuario, familia, papel, assinatura } = await exigirFamilia();
   const admin = papel === "ADMIN";
+  const plano = assinatura && planoPorId(assinatura.plano);
 
   const [membros, minhasFamilias] = await Promise.all([
     prisma.membro.findMany({
@@ -35,14 +39,32 @@ export default async function PaginaFamilia() {
     }),
   ]);
 
+  const lotada = plano !== null && membros.length >= plano.membros;
+
   return (
     <div className="space-y-6">
       <Topo voltar="/perfil" titulo={familia.nome} sobretitulo="Família" />
 
+      {plano && (
+        <Link href="/assinatura" className="cartao flex min-h-16 items-center gap-3 px-4 active:bg-superficie-2">
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">Plano {plano.nome}</span>
+            <span className="block text-sm text-suave">
+              {membros.length} de {plano.membros} pessoas
+            </span>
+          </span>
+          <ChevronRight className="size-5 text-suave" />
+        </Link>
+      )}
+
       <section className="cartao space-y-4 p-5 text-center">
         <div>
           <p className="font-normal">Convide quem falta</p>
-          <p className="text-sm text-suave">Mande o link no WhatsApp ou passe o código.</p>
+          <p className="text-sm text-suave">
+            {lotada
+              ? "A família está completa. Para chamar mais gente, mude de plano."
+              : "Mande o link no WhatsApp ou passe o código."}
+          </p>
         </div>
         <CompartilharConvite codigo={familia.codigoConvite} familia={familia.nome} />
         {admin && (
@@ -86,15 +108,17 @@ export default async function PaginaFamilia() {
                       Admin
                     </BotaoConfirmar>
                   )}
-                  <BotaoConfirmar
-                    acao={removerMembro.bind(null, m.usuarioId)}
-                    pergunta={`Remover ${m.usuario.nome}?`}
-                    detalhe="Os check-ins dessa pessoa continuam salvos, mas ela deixa de ver a família."
-                    textoConfirmar="Remover"
-                    className="min-h-10 rounded-lg px-3 text-xs font-normal text-perigo active:bg-perigo/10"
-                  >
-                    Remover
-                  </BotaoConfirmar>
+                  {m.usuarioId !== assinatura?.responsavelId && (
+                    <BotaoConfirmar
+                      acao={removerMembro.bind(null, m.usuarioId)}
+                      pergunta={`Remover ${m.usuario.nome}?`}
+                      detalhe="Os check-ins dessa pessoa continuam salvos, mas ela deixa de ver a família."
+                      textoConfirmar="Remover"
+                      className="min-h-10 rounded-lg px-3 text-xs font-normal text-perigo active:bg-perigo/10"
+                    >
+                      Remover
+                    </BotaoConfirmar>
+                  )}
                 </span>
               )}
             </li>
@@ -165,15 +189,19 @@ export default async function PaginaFamilia() {
         </div>
       </details>
 
-      <BotaoConfirmar
-        acao={sairDaFamilia}
-        pergunta={`Sair de ${familia.nome}?`}
-        detalhe="Você para de ver os check-ins e sai dos desafios desta família."
-        textoConfirmar="Sair"
-        className="btn-perigo w-full"
-      >
-        Sair da família
-      </BotaoConfirmar>
+      {assinatura?.responsavelId === usuario.id ? (
+        <p className="text-center text-sm text-suave">Para sair da família, cancele a assinatura antes.</p>
+      ) : (
+        <BotaoConfirmar
+          acao={sairDaFamilia}
+          pergunta={`Sair de ${familia.nome}?`}
+          detalhe="Você para de ver os check-ins e sai dos desafios desta família."
+          textoConfirmar="Sair"
+          className="btn-perigo w-full"
+        >
+          Sair da família
+        </BotaoConfirmar>
+      )}
     </div>
   );
 }

@@ -14,8 +14,20 @@ function createPrismaClient(url: string) {
   return new PrismaClient({ adapter });
 }
 
+/**
+ * O `next build` importa todas as rotas, e os deploys de prévia da Vercel não
+ * têm banco. Sem a URL, o erro fica para o primeiro uso em vez da importação:
+ * o build passa, e só o que consulta o banco falha, com a mensagem certa.
+ */
+function clienteSemBanco() {
+  return new Proxy({} as PrismaClient, {
+    get() {
+      throw new Error("DATABASE_URL não configurada. Veja o .env.example.");
+    },
+  });
+}
+
 const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL não configurada. Veja o .env.example.");
 
 // Em dev o Next reavalia os módulos a cada edição; sem o cache em globalThis o
 // processo abriria um pool novo por recompilação até estourar as conexões. O
@@ -26,9 +38,9 @@ if (!reaproveitavel && globalForPrisma.prisma) {
   void globalForPrisma.prisma.$disconnect().catch(() => {});
 }
 
-export const prisma = reaproveitavel ?? createPrismaClient(url);
+export const prisma = reaproveitavel ?? (url ? createPrismaClient(url) : clienteSemBanco());
 
-if (process.env.NODE_ENV !== "production") {
+if (url && process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
   globalForPrisma.prismaUrl = url;
 }

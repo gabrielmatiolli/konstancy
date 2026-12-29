@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { encerrarSessao, hashDaSenha, iniciarSessao, senhaConfere } from "@/lib/auth";
+import { adicionarMembro, erroParaEntrar } from "@/lib/assinatura";
 import { enviarCodigo } from "@/lib/codigos";
 import { normalizarCodigo } from "@/lib/familia";
+import { planoPorId } from "@/lib/planos";
 import { normalizarTelefone } from "@/lib/telefone";
 import { buscarPorIdentificador } from "@/lib/contas";
 import type { EstadoDoForm } from "@/acoes/estado";
@@ -16,6 +18,7 @@ const esquemaCadastro = z.object({
   telefone: z.string().trim().optional(),
   senha: z.string().min(6, "A senha precisa de pelo menos 6 caracteres.").max(100),
   codigo: z.string().optional(),
+  plano: z.string().optional(),
 });
 
 export async function cadastrar(_: EstadoDoForm, form: FormData): Promise<EstadoDoForm> {
@@ -44,22 +47,27 @@ export async function cadastrar(_: EstadoDoForm, form: FormData): Promise<Estado
     ? await prisma.familia.findUnique({ where: { codigoConvite: codigo }, select: { id: true } })
     : null;
   if (codigo && !familia) return { erro: "Código de convite não encontrado." };
+  if (familia) {
+    const erro = await erroParaEntrar(familia.id);
+    if (erro) return { erro };
+  }
 
   const usuario = await prisma.usuario.create({
-    data: {
-      nome,
-      email,
-      telefone,
-      senhaHash: await hashDaSenha(senha),
-      familiaAtivaId: familia?.id,
-      membros: familia ? { create: { familiaId: familia.id } } : undefined,
-    },
+    data: { nome, email, telefone, senhaHash: await hashDaSenha(senha) },
   });
+
+  // Se a última vaga acabou de ser ocupada, a conta fica e a pessoa cai no /comecar.
+  const entrou = familia !== null && (await adicionarMembro(usuario.id, familia.id)) === null;
+  if (entrou) await prisma.usuario.update({ where: { id: usuario.id }, data: { familiaAtivaId: familia.id } });
 
   await iniciarSessao(usuario.id, usuario.versaoSessao);
   // Falha no envio não impede o cadastro: a tela de confirmação tem "reenviar".
   await enviarCodigo(usuario, "CONFIRMAR_EMAIL");
-  redirect(`/confirmar-email?depois=${familia ? "/" : "/comecar"}`);
+
+  // Quem veio da landing mantém o plano que escolheu.
+  const plano = planoPorId(dados.data.plano);
+  const depois = entrou ? "/" : plano ? `/comecar?plano=${plano.id}` : "/comecar";
+  redirect(`/confirmar-email?depois=${encodeURIComponent(depois)}`);
 }
 
 const esquemaLogin = z.object({

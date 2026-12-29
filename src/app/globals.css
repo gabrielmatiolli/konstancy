@@ -175,6 +175,17 @@
   animation: surgir 0.22s ease-out both;
 }
 
+@keyframes acender {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+/* Grade de dias da landing, enchendo em cascata. */
+@utility acender {
+  animation: acender 0.5s ease-out both;
+}
+
 @keyframes brilho {
   to {
     background-position: -200% 0;

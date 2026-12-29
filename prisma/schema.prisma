@@ -42,6 +42,7 @@ model Usuario {
   codigos         CodigoVerificacao[]
   participacoes   Participante[]
   desafiosCriados Desafio[]           @relation("criadorDoDesafio")
+  assinaturas     Assinatura[]
 
   @@index([familiaAtivaId])
 }
@@ -65,6 +66,7 @@ model Familia {
   checkins       Checkin[]
   desafios       Desafio[]
   usuariosAtivos Usuario[] @relation("familiaAtiva")
+  assinatura     Assinatura?
 }
 
 model Membro {
@@ -78,6 +80,43 @@ model Membro {
 
   @@id([usuarioId, familiaId])
   @@index([familiaId])
+}
+
+// ---------------------------------------------------------------------------
+// Assinaturas (Stripe)
+// ---------------------------------------------------------------------------
+
+enum PlanoAssinatura {
+  DUPLA
+  FAMILIA
+  GRANDE
+}
+
+/// Espelho da assinatura na Stripe, atualizado pelo webhook. Família SEM linha
+/// aqui é família fundadora (anterior à cobrança): grátis e sem limites.
+model Assinatura {
+  id                 String          @id @default(cuid())
+  familiaId          String          @unique
+  /// Quem paga: só essa pessoa troca de plano e mexe no cartão.
+  responsavelId      String?
+  plano              PlanoAssinatura
+  /// Status da Stripe (trialing, active, past_due, canceled...).
+  status             String          @db.VarChar(30)
+  stripeClienteId    String          @db.VarChar(100)
+  stripeAssinaturaId String          @unique @db.VarChar(100)
+  /// Próxima cobrança (ou fim do teste grátis).
+  periodoFimEm       DateTime?
+  /// Preenchido quando a pessoa cancelou e o acesso vai até essa data.
+  cancelaEm          DateTime?
+  /// Instante do último evento aplicado: a Stripe não garante a ordem de entrega.
+  eventoEm           DateTime
+  criadoEm           DateTime        @default(now())
+  atualizadoEm       DateTime        @updatedAt
+
+  familia     Familia  @relation(fields: [familiaId], references: [id], onDelete: Cascade)
+  responsavel Usuario? @relation(fields: [responsavelId], references: [id], onDelete: SetNull)
+
+  @@index([responsavelId])
 }
 
 // ---------------------------------------------------------------------------

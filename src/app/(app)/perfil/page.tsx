@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { CalendarCheck, Camera, ChevronRight, Flame, LogOut, Pencil, UserPen, Users } from "lucide-react";
+import { CalendarCheck, Camera, ChevronRight, CreditCard, Flame, LogOut, Pencil, UserPen, Users } from "lucide-react";
 import { formatarTelefone } from "@/lib/telefone";
 import { prisma } from "@/lib/prisma";
 import { exigirFamilia } from "@/lib/familia";
+import { planoPorId } from "@/lib/planos";
 import { deDate, hoje, somarDias } from "@/lib/datas";
 import { sair } from "@/acoes/auth";
 import { Avatar } from "@/componentes/Avatar";
@@ -12,7 +13,7 @@ import { InstalarApp } from "@/componentes/InstalarApp";
 export const metadata = { title: "Perfil" };
 
 export default async function PaginaPerfil() {
-  const { usuario, familia } = await exigirFamilia();
+  const { usuario, familia, assinatura } = await exigirFamilia();
 
   const [dias, total] = await Promise.all([
     prisma.checkin.groupBy({
@@ -80,6 +81,16 @@ export default async function PaginaPerfil() {
           </span>
           <ChevronRight className="size-5 text-suave" />
         </Link>
+        {assinatura && (
+          <Link href="/assinatura" className="flex min-h-16 items-center gap-4 px-4 active:bg-superficie-2">
+            <CreditCard className="size-5 text-suave" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">Assinatura</span>
+              <span className="block truncate text-sm text-suave">Plano {planoPorId(assinatura.plano)?.nome}</span>
+            </span>
+            <ChevronRight className="size-5 text-suave" />
+          </Link>
+        )}
         <form action={sair}>
           <button className="flex min-h-16 w-full items-center gap-4 px-4 text-left font-medium text-perigo active:bg-superficie-2">
             <LogOut className="size-5" /> Sair da conta
